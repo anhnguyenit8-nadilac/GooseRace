@@ -151,38 +151,100 @@ function deal(count){
 let outfits=deal(200)
 const sprites=[]
 const sheet=new Image()
+// Clip the original feet below each hem before drawing the animated legs.
+// Coordinates are local to the costume cell, from tail to front.
+const hems=[
+ 'L78 194 Q89 196 101 186 L125 186 L151 177 L185 161',
+ 'L73 217 Q84 224 101 214 L124 205 L151 202 L182 185',
+ 'L76 219 Q88 228 102 211 L126 211 L151 205 L182 184',
+ 'L74 212 Q88 220 101 207 L122 202 L148 200 L182 184',
+ 'L76 214 Q83 218 99 202 L119 202 L145 197 L180 187',
+ 'L74 217 Q85 223 103 211 L122 205 L147 202 L182 193',
+ 'L75 219 Q82 224 101 209 L125 205 L145 203 L180 193',
+ 'L75 220 Q84 224 101 212 L122 211 L148 205 L182 190',
+ 'L73 220 Q83 224 102 214 L122 213 L148 207 L180 199',
+ 'L74 219 Q84 222 103 211 L125 209 L148 205 L182 190',
+ 'L77 200 Q88 204 104 190 L126 190 L151 181 L180 172',
+ 'L76 215 Q90 217 103 202 L124 202 L150 196 L181 193',
+ 'L76 205 Q88 209 101 197 L128 198 L150 192 L180 182',
+ 'L74 192 Q85 196 102 182 L124 179 L145 174 L166 155',
+ 'L74 216 Q90 219 106 216 L123 199 L149 195 L184 179',
+ 'L74 226 Q84 233 104 213 L123 212 L146 207 L185 193',
+ 'L74 221 Q87 223 102 210 L126 206 L147 201 L185 185',
+ 'L74 230 Q88 236 104 219 L127 219 L145 215 L180 211',
+ 'L74 222 Q87 227 103 210 L125 210 L146 205 L188 194',
+ 'L74 234 Q87 238 102 222 L126 222 L149 217 L190 202'
+]
+// Build the silhouette once, before scaling or rotating the costume.
+// Only pixels connected to the outside can be background.
+function prepareCostume(tile,id){
+ const w=tile.width,h=tile.height,n=w*h,ctx=tile.getContext('2d')
+ const frame=ctx.getImageData(0,0,w,h),d=frame.data
+ const mask=new Uint8Array(n),queue=new Int32Array(n)
+ let read=0,write=0
+ function flood(p){
+  if(mask[p])return
+  const k=p*4,r=d[k],g=d[k+1],b=d[k+2]
+  if(!d[k+3]||(g>180&&b>165&&g-r>13&&g-b>4&&b>r)){
+   mask[p]=1;queue[write++]=p
+  }
+ }
+ for(let x=0;x<w;x++){flood(x);flood(n-w+x)}
+ for(let y=0;y<h;y++){flood(y*w);flood(y*w+w-1)}
+ while(read<write){
+  const p=queue[read++]
+  if(p%w)flood(p-1)
+  if(p%w<w-1)flood(p+1)
+  if(p>=w)flood(p-w)
+  if(p<n-w)flood(p+w)
+ }
+ // Suppress the pale edge fringe, then feather a subpixel contour.
+ const source=d.slice(),weights=[1,4,6,4,1]
+ for(let p=0;p<n;p++){
+  const k=p*4,x=p%w,y=Math.floor(p/w)
+  if(mask[p]||x<2||x>=w-2||y<2||y>=h-2){d[k+3]=0;continue}
+  if(!mask[p-2]&&!mask[p+2]&&!mask[p-w*2]&&!mask[p+w*2]&&!mask[p-2*w-2]&&!mask[p+2*w+2]&&!mask[p+2*w-2]&&!mask[p-2*w+2])continue
+  let count=0,r=0,g=0,b=0
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+   const q=p+j*w+i
+   if(mask[q])continue
+   const v=weights[j+2]*weights[i+2]
+   count+=v;r+=v*source[4*q];g+=v*source[4*q+1];b+=v*source[4*q+2]
+  }
+  const a=Math.min(1,Math.max(0,(count-175)/81))
+  d[k+3]=255*a*a*(3-2*a)
+  if(count<256){
+   d[k]=r/count;d[k+1]=g/count;d[k+2]=b/count
+  }
+ }
+ // Low-pass coverage only, with premultiplied color to prevent a dark halo.
+ const edge=d.slice()
+ for(let p=w+1;p<n-w-1;p++){
+  const k=p*4
+  if(!mask[p]&&edge[k+3]===255&&edge[k-1]===255&&edge[k+7]===255&&edge[k-w*4+3]===255&&edge[k+w*4+3]===255)continue
+  let a=0,r=0,g=0,b=0
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+   const q=4*(p+j*w+i),v=edge[q+3]*(i?1:2)*(j?1:2)
+   a+=v;r+=v*edge[q];g+=v*edge[q+1];b+=v*edge[q+2]
+  }
+  if(a){d[k]=r/a;d[k+1]=g/a;d[k+2]=b/a;d[k+3]=a/16}
+ }
+ ctx.putImageData(frame,0,0)
+}
 sheet.onload=()=>{
- // Source sheet has uneven margins. Use each design's own top and hip line.
- const hips=[226,220,226,223,225,505,505,502,505,506,772,775,776,775,773,1055,1052,1055,1052,1053]
  const tops=[32,6,2,8,12,285,286,281,284,282,574,560,569,581,563,828,833,824,833,819]
+ const hips=[194,220,223,216,215,220,221,222,222,221,201,215,206,194,217,227,222,233,224,235]
  for(let j=0;j<jobs.length;j++){
-  const x=55+262*(j%5),y=tops[j],w=247,h=hips[j]-y
+  const x=55+262*(j%5),y=tops[j],w=247,h=hips[j]
   const tile=document.createElement('canvas')
-  tile.width=w;tile.height=h
+  tile.width=w;tile.height=h+10
   const ctx=tile.getContext('2d')
-  ctx.drawImage(sheet,x,y,w,h,0,0,w,h)
-  const pixels=ctx.getImageData(0,0,w,h),d=pixels.data
-  // Key out the mint backing and the baked-in orange legs. The game animates feet separately.
-  for(let p=0;p<d.length;p+=4){
-   let r=d[p],g=d[p+1],b=d[p+2],row=Math.floor(p/4/w)
-   if(g>185&&b>170&&g>r+7&&g>b+3&&b>r){
-    d[p+3]=Math.max(0,255-12*(g-r-7))
-   }
-   const col=p/4%w
-   if(row>h-29){
-    if(j===13&&col>=150&&row>h-23)d[p+3]=0
-    if((j!==18||col<137)&&r>201&&g<208&&g>75&&b<110)d[p+3]=0
-    if(j!==18&&j!==19&&row>h-14&&col>140)d[p+3]=0
-   }
-  }
-  // Remove isolated edge pixels left by the source feet.
-  const mask=d.slice()
-  for(let y=h-30;y<h;y++)for(let x=1;x<w-1;x++){
-   const a=4*(y*w+x)+3
-   if(!mask[a])continue
-   if(mask[a-4]+mask[a+4]+mask[a-4*w]+(mask[a+4*w]||0)<630)d[a]=0
-  }
-  ctx.putImageData(pixels,0,0)
+  ctx.save()
+  ctx.translate(0,4)
+  ctx.clip(new Path2D('M0 0V260 L55 235 '+hems[j]+' L247 200V0Z'))
+  ctx.drawImage(sheet,x,y,w,h+2,0,0,w,h+2)
+  ctx.restore()
+  prepareCostume(tile,j)
   sprites.push(tile)
  }
 }

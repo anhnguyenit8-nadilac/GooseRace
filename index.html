@@ -528,7 +528,7 @@ function eyeView(pos,width,spacing,clock){
  const i=follow.selectedIndex,s=pos[i],lane=(i+.5)*spacing
  const [X,Z,A]=track(s,lane),ahead=track(s+4,lane)
  const yaw=Math.atan2(ahead[1]-Z,ahead[0]-X),cs=Math.cos(yaw),sn=Math.sin(yaw)
- const phase=clock.phase*13.4+i,run=clock.u>0&&s<lap
+ const phase=stridePhase(clock,i),run=clock.u>0&&s<lap
  const focal=Math.min(W*.46,H*.72),horizon=H*.365
  const unit=Math.min(1,spacing/2.2),eye=1.58*Math.max(.55,unit)+(run?.027*Math.cos(phase*2):0)
  function local([x,z]){return [(z-Z)*cs-(x-X)*sn,(x-X)*cs+(z-Z)*sn]}
@@ -611,9 +611,9 @@ function eyeView(pos,width,spacing,clock){
    if(x+size*.48<0||x-size*.48>W||y-size>H)return
    c.save();c.translate(x,y);c.scale(size/100,size/100)
    oval(0,0,39,8,'#6e2b2855')
-   let step=run?Math.sin(clock.phase*13.4+j):0
+   let step=run?Math.sin(stridePhase(clock,j)):0
    for(let side of [-1,1]){
-    let h=run?-6*Math.max(0,side*Math.cos(clock.phase*13.4+j)):0
+    let h=run?-6*Math.max(0,side*Math.cos(stridePhase(clock,j))):0
     box(side*10-3,-21,6,16+h,'#ed8323');oval(side*10,-4+h,8,4,'#ff9b22')
    }
    c.translate(step*3.5,7-2.5*step*step);c.rotate(step*.074)
@@ -645,18 +645,71 @@ function drawNames(birds){
   label(roster[i],cx,cy,fs,'#211631',w-fs*.55)
  }
 }
+// Animate an overtake on the home straight without changing the shuffled finishing order.
+function ease01(x){
+ x=Math.max(0,Math.min(1,x))
+ return x*x*(3-2*x)
+}
+function homeStretch(u){
+ const left=lap*(1-u)
+ const line=ease01((42-left)/21)
+ const rush=ease01((19-left)/5)*ease01((left-1)/4)
+ return {left,line,rush,catchup:ease01((17-left)/14)}
+}
+function raceDistance(i,clock){
+ const {u,line,catchup}=clock,rank=order.indexOf(i),n=order.length
+ const gap=rank===0?0:1.15+3.65*(rank-1)/Math.max(1,n-2)
+ if(u===1)return lap+Math.min(1.6,Math.max(0,elapsed-seconds)*12-gap)
+ const a=waves[i]
+ const wave=Math.sin(PI*u)*(2.65*Math.sin(17*u+a)+1.25*Math.sin(32*u+3*a))
+ const normal=wave-gap*u**6
+ // Let the runner-up set the pace. The winner recovers the deficit before the line.
+ const trail=rank===0?(3.6+.6*Math.sin(a))*(1-catchup):gap
+ return lap*u+normal*(1-line)-trail*line
+}
+function stridePhase(clock,i){
+ const speedup=clock.bonus||0
+ return clock.phase*13.4+i+speedup*(order[0]===i?1.3:1)
+}
+function slipstream(b,power,t){
+ if(power<=0)return
+ const {x,y,size}=b
+ c.save();c.translate(x-size*.25,y-size*.36)
+ c.globalAlpha=power*.86
+ for(let j=0;j<5;j++){
+  const p=(t*3.6+j*.39)%1
+  const length=size*(.45+.6*Math.sin(p*PI))*(j%2?.85:1.3)
+  let sy=size*(j-2)*.115,ex=-size*p*.35
+  c.fillStyle=j%2?'#fffdf0':'#ffdf43'
+  c.beginPath();c.moveTo(ex,sy-size*.035);c.lineTo(ex-length,sy+size*.04)
+  c.lineTo(ex,sy+size*.035);c.fill()
+ }
+ c.restore()
+}
+function speedLines(power,t){
+ if(power<=0)return
+ c.save()
+ c.translate(W/2,H*.47)
+ for(let j=0;j<44;j++){
+  const a=j*2.39996,phase=(j*.618+t*2.7)%1
+  const x=Math.cos(a),y=Math.sin(a)
+  const radius=.5/Math.max(Math.abs(x)/W,Math.abs(y)/H)
+  const start=radius*(.67+phase*.33)
+  c.globalAlpha=power*.55*Math.sin(phase*PI)
+  c.fillStyle=j%4?'#fffdeb':'#ffca28'
+  c.beginPath();c.moveTo(x*start,y*start)
+  c.lineTo(x*radius*1.12-y*4,y*radius*1.12+x*4)
+  c.lineTo(x*radius*1.12+y*4,y*radius*1.12-x*4)
+  c.fill()
+ }
+ c.restore()
+}
+
 function scene(t){
-const clock=mode?raceClock():{u:0,slow:0};if(mode===1)soundtrack(clock.slow)
+const clock=mode?raceClock():{u:0,slow:0};Object.assign(clock,homeStretch(clock.u));if(mode===1)soundtrack(clock.slow*(1-clock.rush))
 const n=roster.length,rows=Math.max(1,n),lanes=Math.max(3,n),width=2.2*Math.min(14,lanes),spacing=width/lanes,u=clock.u
 
-const pos=roster.map((_,i)=>{
-if(!mode)return 0
-let rank=order.indexOf(i),a=waves[i]
-let gap=rank*4.8/Math.max(1,n-1)
-if(u===1)return lap+Math.min(1.6,Math.max(0,elapsed-seconds)*12-gap)
-return lap*u-gap*u**6+Math.sin(PI*u)*(2.65*Math.sin(17*u+a)+1.25*Math.sin(32*u+3*a))
-
-})
+const pos=roster.map((_,i)=>mode?raceDistance(i,clock):0)
 let lead=Math.max(...pos),center=(lead+Math.min(...pos))/2
 if(mode&&pov){eyeView(pos,width,spacing,clock);lead=pos[follow.selectedIndex]}else{
 let [X,Z,A]=track(center,width*.50)
@@ -666,7 +719,7 @@ for(let j=-6;j<=6;j++){
  const theta=track(center+j*1.65)[2],weight=7-Math.abs(j)
  tx+=weight*Math.cos(theta);tz+=weight*Math.sin(theta)
 }
-let angle=Math.atan2(tz,tx)+.135,cs=Math.cos(angle),sn=Math.sin(angle)
+let angle=Math.atan2(tz,tx)+.135*(1-clock.line),cs=Math.cos(angle),sn=Math.sin(angle)
 let pitch=W<650?.81:.74,dist=156+width,usable=H-(mode?104:W<=650?90:20)
 // Fit projected bounds, including heads and feet, rather than the empty track.
 let scale=1,base=0,mid=0
@@ -680,7 +733,7 @@ for(let v of runners){
 }
 const upper=mode?Math.min(94,H*.14):Math.min(88,H*.14),lower=Math.max(upper+10,usable-8)
 const fit=Math.min((lower-upper)/Math.max(1,bottom-top),W*.90/Math.max(1,right-left))
-scale=Math.max(1,Math.min(fit,(1.03+.07*clock.slow)*Math.min(H/12,W/9,usable/(width*pitch*.99+2))))
+scale=Math.max(1,Math.min(fit,(1.03+.07*clock.slow+.13*clock.rush)*Math.min(H/12,W/9,usable/(width*pitch*.99+2))))
 mid=(W-scale*(left+right))/2;base=(upper+lower-scale*(top+bottom))/2
 // Time-based damping prevents zoom pulses when the lead changes.
 if(camera&&camera.mode===mode&&camera.n===n&&camera.W===W&&camera.H===H){
@@ -742,14 +795,26 @@ const birds=runners.map((v,i)=>{
  return {x,y,size:k*factor,i,k}
 })
 placeDucks(birds,rows,upper,lower)
+if(clock.rush>0){
+ for(let r=0;r<Math.min(n,3);r++){
+  const strength=r===0?.55+.45*clock.catchup:r===1?1-.55*clock.catchup:.55
+  slipstream(birds[order[r]],clock.rush*strength,elapsed)
+ }
+}
 for(let {x,y,size,i} of birds)
- duck(c,x,y,size,i,mode?clock.phase*13.4+i:t*.002+i,u>0&&pos[i]<lap)
+ duck(c,x,y,size,i,mode?stridePhase(clock,i):t*.002+i,u>0&&pos[i]<lap)
 drawNames(birds)
 }
-if(clock.slow>.2&&elapsed<seconds){
- let y=H-(W<650?105:110)
- box(W/2-79,y,158,29,'#211631f5',14)
- label(tr('▶▶  QUAY CHẬM','▶▶  SLOW MOTION'),W/2,y+14,13,'#ffdb56')
+speedLines(clock.rush,elapsed)
+const sprint=clock.rush>.08
+if((sprint||clock.slow>.2)&&elapsed<seconds){
+ const wide=W>=820
+ c.save();c.translate(wide?W/2+182:W/2,wide?H*.025+36:H-(pov?145:116))
+ if(sprint)c.rotate(-.045)
+ box(-86,-17,172,36,'#211631',12)
+ box(-83,-14,166,29,sprint?'#ed2338':'#211631',10)
+ label(sprint?tr('»  BỨT TỐC  «','»  FINAL SPRINT  «'):tr('▶▶  QUAY CHẬM','▶▶  SLOW MOTION'),0,0,sprint?16:13,sprint?'#fff8d9':'#ffdb56')
+ c.restore()
 }
 if(mode&&W>345){
 let z=Math.min(1,W/520,H/560)
@@ -779,7 +844,13 @@ function raceClock(){
  const p=Math.min(1,tail/ramp),slow=p*p*(3-2*p)
  const lost=ramp*(p**3-.5*p**4)+Math.max(0,tail-ramp)
  const duration=seconds-.76*(span-ramp*.5)
- return {u:x===seconds?1:(x-.76*lost)/duration,slow,phase:x-.76*lost+Math.max(0,elapsed-seconds)*.24}
+ // Reserve a short burst even for long timers, keeping the same finish time.
+ const windowSec=Math.min(seconds*.24,4.5)
+ const boost=Math.max(0,.096-windowSec/seconds)
+ const late=ease01((x-seconds+windowSec)/windowSec)
+ const u=x===seconds?1:(1-boost)*(x-.76*lost)/duration+boost*late
+ const bonus=Math.min(seconds*.18,2.5)*6*ease01((19-lap*(1-u))/17)
+ return {u,slow,bonus,phase:x-.76*lost+Math.max(0,elapsed-seconds)*.24}
 }
 let master,bank={},tune,stands,nextCall=0,voices=new Set()
 function initAudio(){

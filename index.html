@@ -1,6 +1,6 @@
 <!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>GooseRace</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#77b76a;color:#203e37;font: bold 16px system-ui;overflow:hidden}canvas{position:absolute;width:100%;height:100%;inset:0}header,nav,section,button,.row{display:flex;align-items:center;justify-content:center;gap:12px}header{position:absolute;top:3%;left:4%;right:4%;justify-content:space-between}h1{font:italic 1000 clamp(28px,4vw,62px) system-ui;letter-spacing:-2px;margin:0;color:#ffce42;-webkit-text-stroke:6px #203e37;paint-order:stroke fill;text-shadow:0 5px #203e37;transform:rotate(-4deg)}h1 span{color:white}
+*{box-sizing:border-box}body{margin:0;background:#77b76a;color:#211631;font: bold 16px system-ui;overflow:hidden}canvas{position:absolute;width:100%;height:100%;inset:0}header,nav,section,button,.row{display:flex;align-items:center;justify-content:center;gap:12px}header{position:absolute;top:3%;left:4%;right:4%;justify-content:space-between}h1{font:italic 1000 clamp(28px,4vw,62px) system-ui;letter-spacing:-2px;margin:0;color:#ffce42;-webkit-text-stroke:6px #211631;paint-order:stroke fill;text-shadow:0 5px #211631;transform:rotate(-4deg)}h1 span{color:white}
 button,select,nav,section,dialog{background:#fffbed;color:inherit;border:2px solid #23453b;border-radius:16px;box-shadow:0 4px #23453b;padding:0 18px;height:48px;font:inherit}button,select{cursor:pointer}button:hover,select:hover{filter:brightness(.95);transform:translateY(-1px)}button:active{transform:translateY(3px)}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}header button{border-radius:50%;width:48px;padding:0}
 nav,section{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);height:auto;padding:16px 22px;border-radius:25px;gap:22px;white-space:nowrap}nav button,select{background:#f5efdb;border:0;box-shadow:none;border-radius:12px}nav b{font-size:21px;width:24px;text-align:center}small{font-size:14px}nav .square{width:40px;height:40px;padding:0;font-size:24px}nav .row{gap:9px}i{height:34px;border-left:2px solid #dfdac7}.go{background:#ffca38;border:2px solid #23453b;box-shadow:0 4px #23453b;font-size:19px;height:54px;padding:0 26px}button:disabled{opacity:.4;cursor:default}
 dialog{width:min(440px,94%);height:auto;padding:24px;border-radius:24px;text-align:center}dialog::backdrop{background:#153c3880;backdrop-filter:blur(4px)}h2{margin:0 0 14px}textarea{width:100%;height:30vh;border:2px solid #abc1af;border-radius:14px;padding:12px;font:16px/1.6 system-ui;resize:none}p{font-size:14px}dialog button{padding:0 12px;font-size:15px}#time{font-size:26px;font-variant-numeric:tabular-nums}#count{position:absolute;top:45%;width:100%;text-align:center;color:white;font-size:110px;text-shadow:0 6px #214339;pointer-events:none}#podium{display:flex;align-items:end;margin:28px 0;gap:4px}article{width:33%;min-width:0}article strong{display:block;overflow-wrap:anywhere;font-size:15px;margin:6px 0}article canvas{position:static;width:82px;height:92px}article div{border-radius:12px 12px 0 0;font-size:36px;padding:6px} [hidden]{display:none!important}
@@ -63,10 +63,10 @@ aside textarea,#indices{height:100%;min-height:0;resize:none;border:none;padding
 body:has(#result[open]) header{display:none}
 #result{background:none;width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:0;border:none;box-shadow:none;overflow:hidden}
 #result::backdrop{background:transparent;backdrop-filter:none}
-#result h2{position:absolute;top:5%;width:100%;font:italic 1000 min(6vh,8vw) system-ui;color:#ffdc45;letter-spacing:-.04em;-webkit-text-stroke:.13em #203e37;paint-order:stroke fill;text-shadow:0 .075em #203e37;transform:rotate(-2deg)}
-#champ{position:absolute;top:14%;left:50%;transform:translateX(-50%);font:1000 min(8vh,11vw)/1.3 system-ui;color:#fffdf0;white-space:nowrap;-webkit-text-stroke:.105em #203e37;paint-order:stroke fill;text-shadow:0 .06em #203e37}
+#result h2{position:absolute;top:5%;width:100%;font:italic 1000 min(6vh,8vw) system-ui;color:#ffdc45;letter-spacing:-.04em;-webkit-text-stroke:.13em #211631;paint-order:stroke fill;text-shadow:0 .075em #211631;transform:rotate(-2deg)}
+#champ{position:absolute;top:14%;left:50%;transform:translateX(-50%);font:1000 min(8vh,11vw)/1.3 system-ui;color:#fffdf0;white-space:nowrap;-webkit-text-stroke:.105em #211631;paint-order:stroke fill;text-shadow:0 .06em #211631}
 #podium{position:absolute;inset:0;display:block;margin:0;pointer-events:none}
-#podium strong{position:absolute;transform:translate(-50%,-50%);color:#203e37;font:900 min(3.5vh,4.6vw) system-ui;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#podium strong{position:absolute;transform:translate(-50%,-50%);color:#211631;font:900 min(3.5vh,4.6vw) system-ui;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #actions{position:absolute;bottom:4%;width:100%;gap:min(2vw,18px)}
 #actions button{height:clamp(36px,7vh,60px);padding:0 min(3vw,34px);font-size:clamp(13px,min(4vw,2.5vh),21px);font-weight:850}
 #actions .go{min-width:22vw}
@@ -74,7 +74,7 @@ body:has(#result[open]) header{display:none}
 <style>
 #result{--rail:clamp(260px,25vw,390px)}
 #stage{position:absolute;inset:0 var(--rail) 0 0}
-#board{position:absolute;right:1.6vw;top:50%;transform:translateY(-50%);width:calc(var(--rail) - 2vw);max-height:88%;display:flex;flex-direction:column;overflow:hidden;background:#fffbed;border:3px solid #203e37;border-radius:22px;box-shadow:0 6px #203e37}
+#board{position:absolute;right:1.6vw;top:50%;transform:translateY(-50%);width:calc(var(--rail) - 2vw);max-height:88%;display:flex;flex-direction:column;overflow:hidden;background:#fffbed;border:3px solid #211631;border-radius:22px;box-shadow:0 6px #211631}
 #board h3{margin:0;background:#246047;color:#fffbed;font-size:clamp(17px,1.48vw,24px);font-weight:950;display:flex;align-items:center;justify-content:space-between;padding:15px;gap:6px}
 #board small{color:#ffda53;font-size:15px}
 #ranking{padding:10px;margin:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#86ab95 #fffbed}
@@ -92,7 +92,7 @@ body:has(#result[open]) header{display:none}
 #result{--rail:0px}
 #rankOpen,#rankClose{display:flex;height:35px;font-size:14px;padding:0 10px}
 #rankOpen{position:absolute;right:3%;top:26%}
-#board{display:none;width:min(90vw,345px);right:4vw;box-shadow:0 6px #203e37,0 0 0 120vmax #142f2d77}
+#board{display:none;width:min(90vw,345px);right:4vw;box-shadow:0 6px #211631,0 0 0 120vmax #142f2d77}
 #board.expanded{display:flex}
 }
 </style>
@@ -100,14 +100,14 @@ body:has(#result[open]) header{display:none}
 <button id=rankOpen aria-controls=board></button><div id=board><h3><span id=rankTitle></span><small id=rankCount></small><button id=rankClose>✕</button></h3><ol id=ranking tabindex=0></ol></div></dialog>
 
 <style>
-aside{background:#34755b;color:#203e37;padding:13px;gap:13px;font-weight:700}
-aside>div{background:#fffbed;border:2px solid #203e37;box-shadow:0 4px #203e37;border-radius:20px;gap:8px;padding:12px}
+aside{background:#34755b;color:#211631;padding:13px;gap:13px;font-weight:700}
+aside>div{background:#fffbed;border:2px solid #211631;box-shadow:0 4px #211631;border-radius:20px;gap:8px;padding:12px}
 #shuffle,#fillNums{font-size:13px;white-space:nowrap;padding:0 4px}aside b{color:#20493b;font-weight:950;font-size:13px}
 aside button,.editor,#duration,aside input[type=number],#series input{background:#fffef8;border:1.5px solid #98a995;border-radius:11px;font:inherit;color:inherit}
 #duration,#series input{padding:7px;width:104px;text-align:center}#duration{appearance:textfield}#duration::-webkit-inner-spin-button{appearance:none}
-aside button.active,aside button:hover{background:#ffe18a;border-color:#294637;color:#203e37}
+aside button.active,aside button:hover{background:#ffe18a;border-color:#294637;color:#211631}
 #indices{background:#eee9d5;color:#637563}
-#start,#mobile,#enter{background:#ffcb38;color:#203e37;border:2.5px solid #203e37;box-shadow:0 5px #203e37;font-weight:900}
+#start,#mobile,#enter{background:#ffcb38;color:#211631;border:2.5px solid #211631;box-shadow:0 5px #211631;font-weight:900}
 #start{font-size:19px;margin-bottom:5px}
 aside input:checked{background:#31835b}
 #lang{width:auto;border-radius:24px;font-size:14px;padding:0 12px}
@@ -154,6 +154,119 @@ header .row{margin-top:1.5vh}
 }
 @media(max-aspect-ratio:9/16){#intro{top:14%}#intro h1{width:85vw}}
 @media(max-height:450px){#enter{height:44px;font-size:18px}}
+/* GooseRace palette and raised controls */
+:root{
+ --ink:#211631;--edge:#130d24;--paper:#fff9ec;
+ --gold:linear-gradient(#ffe875,#ffcc21 47%,#ffac10);
+ --red:linear-gradient(#ff5950,#ee2638 58%,#cf152d);
+ --checks:conic-gradient(#ffffff12 25%,transparent 0 50%,#ffffff12 0 75%,transparent 0) 0 0/32px 32px;
+}
+body,dialog{color:var(--ink)}
+button,#follow{
+ --rim:#c9bcc0;--drop:4px;
+ background:linear-gradient(white,#fff4de);
+ border:3px solid var(--ink);border-radius:15px;color:var(--ink);
+ box-shadow:inset 0 2px #ffffff8c,inset 0 -4px var(--rim),0 var(--drop) var(--edge);
+ font-weight:850;transition:filter .14s,translate .14s;
+}
+button:hover:enabled,select:hover{transform:none;translate:0 -2px;filter:brightness(1.06)}
+button:active:enabled{transform:none;translate:0 3px;--drop:1px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6253ef;outline-offset:3px}
+header button{border-radius:50%}
+header .row{gap:9px}
+#lang{font-weight:900}
+#start,#enter,#mobile,#replay,#viewBtn,#rankOpen,#rangeForm .go{
+ background:var(--gold);--rim:#e78807;font-weight:950;font-style:italic;
+}
+#start,#enter,#replay{letter-spacing:-.035em;font-size:clamp(22px,2.25vw,34px);text-transform:uppercase;--drop:6px;border-width:4px;border-radius:18px}
+#enter,#start{box-shadow:inset 0 3px #fff3a8,inset 0 -6px var(--rim),0 var(--drop) var(--edge)}
+#enter{font-size:clamp(20px,2vw,32px);color:var(--ink);border-color:var(--ink)}
+#start:after,#replay:after{content:"";width:1.05em;height:.7em;background:var(--ink);clip-path:polygon(0 0,35% 0,57% 50%,35% 100%,0 100%,22% 50%,0 0,44% 0,79% 0,100% 50%,79% 100%,44% 100%,66% 50%,44% 0)}
+#stop,#trash,#rankClose,#dismiss{background:var(--red);--rim:#ac142a;color:white;text-shadow:0 2px #a40e26}
+#controls{color:white;background:linear-gradient(#3d3154,#251936);border:3px solid var(--edge);box-shadow:inset 0 2px #ffffff37,0 5px var(--edge);padding:8px 10px 12px;gap:8px;border-radius:22px}
+#controls button,#follow{--drop:2px;border-width:2px;border-radius:13px}
+#time{color:#ffda42;font-style:italic;padding:0 8px;text-shadow:0 2px var(--edge);font-weight:950}
+#count,#win{color:#ffda2e;-webkit-text-stroke:.095em var(--ink);paint-order:stroke fill;text-shadow:0 .07em var(--ink);font-style:italic;font-weight:1000}
+#win{background:var(--red);border-color:var(--ink);box-shadow:0 5px var(--edge);color:white}
+#setup{background:var(--checks),linear-gradient(155deg,#3c2c57,#22172f 75%);border-right:4px solid var(--edge);color:var(--ink);padding:14px 12px 18px;gap:15px}
+#setup>div,#board,#series{background:var(--paper);border:3px solid var(--edge);border-radius:19px;box-shadow:0 5px var(--edge),inset 0 -4px #e2cdb2}
+#setup>div{padding:0 11px 16px;gap:12px}
+#setup>div:first-child{min-height:215px}
+#setup b,#board h3{
+ color:white;background:linear-gradient(112deg,transparent 63%,#90051e33 63% 66%,transparent 66% 68%,#90051e33 68% 71%,transparent 71%),var(--red);
+ text-shadow:0 2px #a50b21;letter-spacing:-.025em;
+ font:italic 950 18px/1.2 system-ui;text-transform:uppercase;
+ margin:0 -11px;border-bottom:3px solid var(--ink);border-radius:15px 15px 0 0;
+ min-height:46px;padding:8px 12px;gap:6px;
+}
+#total,#rankCount{background:var(--ink);color:#ffe046;font:900 13px system-ui;padding:4px 9px;border-radius:9px;letter-spacing:0;text-transform:none;text-shadow:none;white-space:nowrap}
+#total{margin-left:auto}
+#setup b:before,#rankTitle:before{content:"";display:inline-block;vertical-align:middle;width:22px;height:15px;background:repeating-conic-gradient(var(--ink) 0 25%,white 0 50%) 0 0/11px 10px;transform:skew(-12deg);margin:0 4px 2px 0;box-shadow:0 2px #a81d2d}
+#setup b{justify-content:flex-start}
+#setup button:not(#start){border:2px solid var(--ink);font-weight:850;--drop:3px;height:42px;border-radius:12px}
+#setup #dismiss,#board #rankClose{height:30px;width:30px;min-width:30px;padding:0;border:2px solid var(--ink);--drop:2px;border-radius:10px;font-size:18px}
+#setup .row{gap:7px}
+#setup svg{stroke-width:2.6}
+#setup label{font-size:14px}
+#start{height:58px;min-height:58px;margin:0;font-size:23px}
+#start:disabled{filter:saturate(.45);opacity:.78}
+.editor,#duration,#series input{background:white;border:2px solid #594566;box-shadow:inset 0 3px #ede6df;border-radius:12px}
+.editor:focus-within{border-color:#cf1d36;box-shadow:0 0 0 2px #ffd242}
+#names,#indices{font:700 15px/28px system-ui;padding:9px;color:var(--ink);font-variant-numeric:tabular-nums}
+#names{outline:none;background:repeating-linear-gradient(transparent 0 27px,#f3ece4 27px 28px) 0 9px local;scrollbar-color:#877696 transparent}
+#indices{color:#69546f;background:#f3ebdf;font-size:12px;border-right:1px solid #e5d9cc}
+#duration{height:43px;font-size:16px;font-weight:850;color:var(--ink)}
+#series{padding:0 18px 24px}
+#series h2{background:var(--red);color:white;font-style:italic;text-transform:uppercase;text-shadow:0 2px #9e1221;margin:0 -18px 22px;padding:13px;border-bottom:3px solid var(--ink)}
+#series::backdrop{background:#180e3099}
+#result h2,#champ{-webkit-text-stroke-color:var(--ink);text-shadow:0 .08em var(--ink)}
+#result h2{color:#ffda28}
+#podium strong{color:var(--ink);font-style:italic}
+#board h3{margin:0;border-radius:0;min-height:56px;font-size:clamp(16px,1.36vw,22px);flex-shrink:0}
+#rankTitle:before{margin-right:9px}
+#ranking{padding:11px;scrollbar-color:#9a86a4 transparent}
+#ranking li{color:var(--ink);background:#fffdfa;border:2px solid #efe4d8;min-height:51px;padding:4px 7px;font-weight:800}
+#ranking li+li{margin-top:6px}
+#ranking li:nth-child(-n+3){border:2px solid var(--ink);box-shadow:inset 0 -3px #30143e24,inset 0 2px #ffffff75}
+#ranking li:nth-child(1){background:var(--gold)}
+#ranking li:nth-child(2){background:linear-gradient(#f0f3ff,#bfcbe2)}
+#ranking li:nth-child(3){background:linear-gradient(#ffdaaa,#f5975c)}
+#ranking b{font:italic 950 16px system-ui;color:#685b74;min-width:30px}
+#ranking li:nth-child(-n+3) b{background:var(--ink);color:white;border-radius:10px;font-size:19px;padding:2px}
+#ranking li:first-child b{color:#ffda22}
+#ranking em{color:#574764;background:#ffffffbc;border:1px solid #25163626;border-radius:8px}
+#actions #replay{font-size:clamp(16px,2.8vh,24px)}
+@media(min-width:761px){
+ body{--panel:clamp(312px,23vw,380px)}
+ #result{--rail:clamp(310px,26vw,425px)}
+}
+@media(max-width:760px){
+ #setup{width:min(332px,96vw);box-shadow:0 0 0 100vw #140c2577}
+ #board.expanded{box-shadow:0 5px var(--edge),0 0 0 120vmax #140c2599}
+ #controls{gap:4px;padding:6px 6px 9px}
+ #time{padding:0 4px}
+ #actions button{padding:0 13px;gap:6px}
+ #rankTitle:before{display:none}
+}
+@media(max-width:370px){
+ #controls button{padding:0 5px;font-size:12px}
+ #setup{padding:9px 6px 16px}
+ #setup b{font-size:16px}
+ #setup label{font-size:12px}
+ #shuffle,#fillNums{font-size:12px}
+ #board h3{padding:8px}
+}
+#series{height:fit-content;margin:auto}
+#series input{margin:0 6px}
+#setup button:not(#start){box-shadow:inset 0 2px #ffffff70,inset 0 -3px var(--rim),0 3px var(--edge)}
+#setup #shuffle,#setup #fillNums{background:linear-gradient(white,#fff0d1);color:var(--ink)}
+#setup #dismiss{height:31px}
+#setup #start{gap:10px}
+#setup button:active:enabled{translate:0 2px}
+#mobile:hover,#mobile:active{transform:translateX(-50%)}
+#enter,#mobile{font-style:italic;font-weight:950}
+#rankCount{font-size:12px}
+@media(max-width:420px){#series input{margin:0 3px}}
 </style>
 <div id=intro><h1 aria-label="GooseRace"><img class="gameLogo" alt="GooseRace"></h1><button id=enter>▶ Bắt đầu</button></div>
 <div id=win hidden></div>
@@ -513,7 +626,7 @@ function eyeView(pos,width,spacing,clock){
    let w=Math.min(125,Math.max(42,size*.85)),fs=Math.min(16,w/5)
    let cx=Math.max(w/2+3,Math.min(W-w/2-3,x))
    box(cx-w/2,y-size*1.09-fs-6,w,fs+6,'#fffbed',10)
-   label(roster[j],cx,y-size*1.09-fs/2-3,fs,'#203e37',w-8)
+   label(roster[j],cx,y-size*1.09-fs/2-3,fs,'#211631',w-8)
   })
  })
  sprites.sort((a,b)=>b[0]-a[0]).forEach(a=>a[1]())
@@ -529,7 +642,7 @@ function drawNames(birds){
  for(let {cx,cy,w,h,fs,i} of birds){
   box(cx-w/2,cy-h/2+1,w,h,'#74382244',h/2)
   box(cx-w/2,cy-h/2,w,h,'#fffbed',h/2)
-  label(roster[i],cx,cy,fs,'#273c37',w-fs*.55)
+  label(roster[i],cx,cy,fs,'#211631',w-fs*.55)
  }
 }
 function scene(t){
@@ -635,16 +748,16 @@ drawNames(birds)
 }
 if(clock.slow>.2&&elapsed<seconds){
  let y=H-(W<650?105:110)
- box(W/2-79,y,158,29,'#203e37ed',14)
+ box(W/2-79,y,158,29,'#211631f5',14)
  label(tr('▶▶  QUAY CHẬM','▶▶  SLOW MOTION'),W/2,y+14,13,'#ffdb56')
 }
 if(mode&&W>345){
 let z=Math.min(1,W/520,H/560)
 c.save();c.translate(W/2,H*.025+36*z+(W<550?48:0));c.scale(z,z)
-box(-80,-34,160,68,'#193e35e8',20)
+box(-80,-34,160,68,'#211631f5',20)
 poly(null,Array.from({length:121},(_,j)=>{let [x,y]=track(j*lap/120);return [x*1.3,y*1.2]}),'#fff7db',5)
 box(-1,17,2,12,'#192e26')
-let [x,y]=track(lead);oval(x*1.3,y*1.2,7,7,'#233c35');oval(x*1.3,y*1.2,5,5,'#ffcc35')
+let [x,y]=track(lead);oval(x*1.3,y*1.2,7,7,'#211631');oval(x*1.3,y*1.2,5,5,'#ffcc35')
 label(Math.min(100,Math.floor(100*lead/lap))+'%',0,0,15,'#fffbed');c.restore()
 }
 }
@@ -820,7 +933,7 @@ function buildRanking(){
   portrait.title=jobs[id][en?1:0];portrait.ariaLabel=portrait.title
   duck(portrait.getContext('2d'),40,84,80,i,.8,false)
   row.insertBefore(portrait,row.children[1])
-  row.style.setProperty('--scarf',jobs[id][2])
+  
   return row
  }))
 }
@@ -850,7 +963,7 @@ oval(stageWidth/2,floor+H*.012,w*1.64,H*.048,'#54291e52')
 for(let r of [1,2,0]){
 if(r>=roster.length)continue
 let x=stageWidth/2+[0,-1,1][r]*w,y=H*[.556,.621,.66][r],d=H*.032
-let col=['#ffcb32','#d5e3e7','#ed955d'][r],ink='#203e37'
+let col=['#ffca1c','#c7d3eb','#f29758'][r],ink='#211631'
 box(x-w/2-2,y-3,w+4,floor-y+10,ink,12)
 box(x-w/2+1,y,w-2,floor-y+3,col,9)
 box(x-w/2+1,y,w-2,d,'#ffffff80',8)
